@@ -314,21 +314,53 @@ def cmd_report(args):
     with open(path, "r", encoding="utf-8", errors="replace") as fh:
         text = fh.read()
     print("== COACH REPORT: %s ==" % os.path.basename(path))
-    pts = grab(text, r"^POINTS: avg=([\d.]+)")
-    park = grab(text, r"PARK in zone: (\d+(?:\.\d+)?)%")
-    strict = grab(text, r"STRICT with no faults: (\d+(?:\.\d+)?)%")
-    p1 = grab(text, r"P1\(spin post-crash\): (\d+)")
-    result = grab(text, r"RESULT: (\d+)")
-    sumo = grab(text, r"SUMO won .*lost (\d+(?:\.\d+)?)%")
-    soccer = grab(text, r"SOCCER2 goals .*we-win (\d+(?:\.\d+)?)%")
-    print("  points avg      : %s" % (pts or "?"))
-    print("  park in zone    : %s %%" % (park or "?"))
-    print("  strict no faults: %s %%" % (strict or "?"))
-    print("  P1 spin events  : %s" % (p1 or "?"))
-    print("  SUMO lost%%      : %s" % (sumo or "?"))
-    print("  SOCCER2 we-win%%: %s" % (soccer or "?"))
-    print("  battery verdict : %s" % ("PASS (%s checks)" % result if result else "?"))
+    # --- battery.sh threshold-table format ---
+    rows = re.findall(r"^\| (.+?) \| (.+?) \| ([\d./]+) \| ([\d./]+) \| (OK|FAIL) \|", text, re.M)
+    fails = [r for r in rows if r[4] == "FAIL"]
+    sumo = soccer = pts = park = strict = p1 = None
+    verdict = grab(text, r"## (No failures: robot at \d+|\d+ FAILURE)")
+    if rows:
+        def row(metric_sub):
+            for r in rows:
+                if metric_sub.lower() in (r[0] + " " + r[1]).lower():
+                    return r[2]
+            return None
+        pts = row("Points avg") ; park = row("Park in zone"); strict = row("STRICT")
+        p1 = row("P1 spins"); soc = row("Goals/match"); win2 = None
+        for r in rows:
+            if "SOCCER2" in r[0] and "Win" in r[1]: win2 = r[2]
+        print("  thresholds checked: %d  (failed: %d)" % (len(rows), len(fails)))
+        print("  points avg (KID)  : %s" % (pts or "?"))
+        print("  park in zone      : %s %%" % (park or "?"))
+        print("  strict no faults  : %s %%" % (strict or "?"))
+        print("  P1 spin events    : %s" % (p1 or "?"))
+        print("  SOCCER goals/match: %s" % (soc or "?"))
+        print("  SOCCER2 win %%     : %s" % (win2 or "?"))
+        print("  battery verdict   : %s" % (verdict or "?"))
+        if fails:
+            print("\n  FAILED THRESHOLDS:")
+            for f in fails:
+                print("   - %s | %s: got %s (need %s)" % f[:4])
+    else:
+        # --- raw mass_campaign / cycle format ---
+        pts = grab(text, r"^POINTS: avg=([\d.]+)") or None
+        park = grab(text, r"PARK in zone: (\d+(?:\.\d+)?)%")
+        strict = grab(text, r"STRICT with no faults: (\d+(?:\.\d+)?)%")
+        p1 = grab(text, r"P1\(spin post-crash\): (\d+)")
+        result = grab(text, r"RESULT: (\d+/\d+)")
+        sumo = grab(text, r"SUMO won .*lost (\d+(?:\.\d+)?)%")
+        soccer = grab(text, r"SOCCER2 goals .*we-win (\d+(?:\.\d+)?)%")
+        print("  points avg      : %s" % (pts or "?"))
+        print("  park in zone    : %s %%" % (park or "?"))
+        print("  strict no faults: %s %%" % (strict or "?"))
+        print("  P1 spin events  : %s" % (p1 or "?"))
+        print("  SUMO lost%%      : %s" % (sumo or "?"))
+        print("  SOCCER2 we-win%%: %s" % (soccer or "?"))
+        print("  battery verdict : %s" % ("PASS (%s)" % result if result else "?"))
     tips = []
+    if fails:
+        tips.append("failed thresholds above: fix the weapon they point to "
+                    "(coach.py explain / calibrate), never the harness.")
     if pts and float(pts) < 55.0:
         tips.append("points below 55: run `python3 coach.py calibrate weapon3` "
                     "(driver feel is usually worth the most points).")

@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Team Robots Legends — XRP Master Software</title>
+<meta name="description" content="Official site of Team Robots Legends (FUSAMO, XRP Iron Acres): six assist weapons for the XRP robot — 100% on-board, no internet, no sleep, 50 Hz gamepad pilot, CI battery running 24/7 and a 3D sandbox with 5 games.">
+<meta name="theme-color" content="#0b1026">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Team Robots Legends — XRP Master Software">
+<meta property="og:description" content="Six on-board weapons, 50 Hz pilot, 24/7 CI battery and a 3D sandbox. No internet, no API, no time.sleep().">
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="%230b1026"/><g fill="none" stroke="%234f8cff" stroke-width="1.8" stroke-linecap="round"><rect x="5.5" y="9.5" width="13" height="9" rx="2.5"/><path d="M12 9.5V5.5"/><path d="M3.5 13.5v2.5 M20.5 13.5v2.5"/></g><circle cx="12" cy="4.3" r="1.3" fill="%23ffcb47"/><circle cx="9.8" cy="13.5" r="1.2" fill="%2322d3a8"/><circle cx="14.2" cy="13.5" r="1.2" fill="%2322d3a8"/></svg>'
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -232,7 +238,7 @@
         <svg class="ic-hero"><use href="#i-shield"/></svg>
         <svg class="ic-hero"><use href="#i-ball"/></svg>
       </div>
-      <p style="margin-top:10px;">Keyboard: <b>W A S D</b> or arrows to drive · <b>Space</b> = brake
+      <p style="margin-top:10px;">Keyboard: <b>W A S D</b> or arrows to drive · <b><svg class="ic"><use href="#i-brake"/></svg> Space</b> = brake
       · <b>R</b> = restart · drag the scene to orbit the camera (on phone: touch buttons on screen).</p>
       <a class="btn primary" style="margin-top:16px;" href="sandbox.html"><svg class="ic"><use href="#i-play"/></svg> Launch sandbox</a>
     </div>
@@ -390,6 +396,7 @@ mpremote
         <tr><td><code>python3 mass_campaign.py</code></td><td>up to 300 Iron Acres matches per pilot profile (KID/GOOD/REGULAR/ADULT)</td></tr>
         <tr><td><code>python3 games.py</code></td><td>DRIVE · SUMO · SUMO2 · SOCCER · SOCCER2 with F1–F5 stick fidelity</td></tr>
         <tr><td><code>bash ci/battery.sh</code></td><td>all 13 CI thresholds green, else exit 1</td></tr>
+        <tr><td><code>python3 coach.py</code></td><td>offline Robot Coach (no API): audit constants &amp; iron rules, explain, calibrate, read reports, team memory</td></tr>
       </table>
     </div>
   </div>
