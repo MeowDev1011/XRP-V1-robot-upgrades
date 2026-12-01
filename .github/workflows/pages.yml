@@ -17,7 +17,6 @@ permissions:
   contents: read
   pages: write
   id-token: write
-  administration: write
 
 concurrency:
   group: pages
@@ -47,10 +46,14 @@ jobs:
             echo "Pages already enabled."
           fi
           SITE="https://meowdev1011.github.io/XRP-V1-robot-upgrades/"
-          gh api -X PATCH repos/${{ github.repository }} \
-            -f homepage="$SITE" \
-            -f description="XRP master software - Team Robots Legends (FUSAMO, Iron Acres): 6 on-board weapons, 50 Hz pilot, 24/7 CI battery. Site: $SITE"
-          echo "homepage patch exit code: $?"
+          if gh api -X PATCH repos/${{ github.repository }} \
+               -f homepage="$SITE" \
+               -f description="XRP master software - Team Robots Legends (FUSAMO, Iron Acres): 6 on-board weapons, 50 Hz pilot, 24/7 CI battery. Site: $SITE"; then
+            echo "repo homepage/website field set to $SITE"
+          else
+            echo "NOTE: the Website field must be set once by an admin:"
+            echo "      Settings > General > Website > $SITE"
+          fi
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@v3
