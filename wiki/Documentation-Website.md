@@ -15,8 +15,23 @@
 | File | What it is |
 |---|---|
 | `index.html` | 🏠 Main documentation site: animated hero, weapon cards, match rules, install guides, test tables, troubleshooting |
-| `sandbox.html` | 🎮 The **Three.js 3D sandbox v3** — 5 games (SUMO / SUMO2 / SOCCER / SOCCER2 / DRIVE), cinematic tone mapping, pooled particles, canvas-generated field textures, XRP-style robot, sound, minimap, boost, records, 3 cameras |
+| `sandbox.html` | 🎮 The **Three.js 3D sandbox v3** — 5 games (SUMO / SUMO2 / SOCCER / SOCCER2 / DRIVE), cinematic tone mapping, pooled particles, canvas-generated field textures, XRP-style robot, sound, minimap, boost, records, 3 cameras, **6 missions with a medals panel** |
+| `status.html` | 📡 **LIVE 24/7 status page** — reads the public GitHub API from the visitor's browser (no token, no server) and shows the marathon state, chain health, run history and releases; auto-refreshes every 120 s |
 | `style.css` | 🎨 Shared theme: aurora background, glass cards, scroll animations |
+
+## 📡 The LIVE status page
+
+`status.html` shows the state of the **24/7 battery marathon** in real time:
+
+- **Current state** — RUNNING / QUEUED / IDLE, and for how long.
+- **Chain health** — how many consecutive self-armed links are green.
+- **Last 12 links** — table with run number, event, result, UTC start and duration.
+- **Releases** — the latest published versions with assets.
+
+It works by calling `api.github.com` **from the visitor's browser** (public API,
+unauthenticated, 60 req/h per network — the page refreshes every 120 s and shows
+a friendly warning if the rate limit is hit). Nothing runs on the robot: this page
+is for the team and the fans, never for the match.
 
 ## 🎯 100% SVG icons — zero emojis
 
@@ -39,6 +54,23 @@ Games included (same spirit as `games.py`, minus Iron Acres which needs the full
 Controls: **W A S D / arrows** drive · **SHIFT** boost · **SPACE** brake · **R** restart ·
 **C** camera · **M** mute · **drag** to orbit the camera · **wheel** to zoom ·
 on phones, use the on-screen touch pad.
+
+### 🏅 Missions and medals (new)
+
+Six missions are saved in the browser (`localStorage`, key `xrp-missions`):
+
+| Mission | Game | How to earn it |
+|---|---|---|
+| **Door Runner** | DRIVE | Pass 5 doors in one run |
+| **Lightning Push** | SUMO | Push-out in under 20 s |
+| **Perfect Team** | SUMO2 | Both rivals out — team win |
+| **Clean Sheet** | SOCCER | Win 3-0 or better |
+| **Goal Machine** | SOCCER2 | Win by 3+ goals |
+| **All-Rounder** | ALL | Score in all five games |
+
+The HUD shows a medal counter; the **missions** button (top right) opens the medal
+panel, and completing a mission pops a golden toast. Zero emojis: the medals are the
+own-made SVG star.
 
 ### What makes v3 smooth (the stutter fix)
 
