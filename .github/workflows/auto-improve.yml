@@ -83,9 +83,14 @@ jobs:
                --title "🤖 Autonomous tuning proposal — simulated match evidence" \
                --body-file /tmp/autotune_report.md 2>/dev/null; then
             echo "PR creation not permitted for Actions; opening an issue with the evidence instead."
-            gh issue create --repo "${{ github.repository }}" \
-              --title "🤖 Autotune ready to bundle: review branch $BR" \
-              --body-file /tmp/issue.md
+            # dedupe: skip when an open issue already proposes the SAME constants
+            if python3 ci/dedupe_check.py "${{ github.repository }}" < /tmp/autotune_report.md | grep -q DUPLICATE; then
+              echo "identical proposal already open -- no duplicate issue"
+            else
+              gh issue create --repo "${{ github.repository }}" \
+                --title "🤖 Autotune ready to bundle: review branch $BR" \
+                --body-file /tmp/issue.md
+            fi
           fi
 
       - name: Publish releases for tags whose notes exist (backfill)
