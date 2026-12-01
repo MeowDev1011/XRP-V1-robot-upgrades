@@ -25,6 +25,7 @@ import uasyncio as asyncio
 import time
 import math
 from XRPLib.defaults import drivetrain, imu, board, rangefinder
+import blackbox as bb
 
 # ------------------------------------------------------------
 # ON-TRACK CALIBRATION
@@ -67,6 +68,7 @@ class EndGameManager:
         self.return_on = False
         self._alerted = False
         self._at_home = False
+        self._return_logged = False
         self._gyro = None
         self._task = None
 
@@ -89,6 +91,7 @@ class EndGameManager:
         self._home_y = 0.0
         self._alerted = False
         self._at_home = False
+        self._return_logged = False
 
     def home_here(self):
         """Recaptures the current pose as home (e.g. after repositioning)."""
@@ -167,6 +170,9 @@ class EndGameManager:
         if not (self.return_on and self._gyro is not None and self._gyro.enabled):
             return
         dist = self.home_distance()
+        if not self._return_logged:
+            self._return_logged = True
+            bb.log(bb.RETURN_START, "dist=%.0fcm left=%dms" % (dist, self.ms_left()))
         in_zone = dist <= HOME_TOL_CM
         if in_zone and self.ms_left() <= FINAL_SAFE_MS:
             # closing safety: guarantees the NAILING even if the minimum
@@ -178,6 +184,7 @@ class EndGameManager:
             if not self._at_home:
                 self._at_home = True
                 self._gyro.set_base(0.0, 0.0)
+                bb.log(bb.PARK, "locked dist=%.1fcm left=%dms" % (dist, self.ms_left()))
             return
         # LIVE heading: the target is recalculated every cycle
         beta = math.atan2(self._home_y - self._y, self._home_x - self._x)

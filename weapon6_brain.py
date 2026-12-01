@@ -31,6 +31,7 @@ import time
 
 import weapon1_gyro_lock as W1
 import weapon2_torque_boost as W2
+import blackbox as bb
 
 # ------------------------------------------------------------
 # TUNING CLAMPS (the brain may only move within these fences)
@@ -135,6 +136,7 @@ class Brain:
         self._prev_err = err
         if spike > KD_SPIKE_DEG:
             self._kd_until = now + KD_HOLD_MS
+            bb.log(bb.CRASH, "spike=%.1fdeg -> KD high %dms" % (spike, KD_HOLD_MS))
         if now < self._kd_until or in_return:
             self._kd = KD_HIGH
         else:
@@ -149,6 +151,8 @@ class Brain:
                                 - self._ema_stall) * STALL_EMA_A
             if stalling and self._ema_stall > STALL_TRIG:
                 self._boost = min(BOOST_HARD_MAX, self._boost + BOOST_STEP)
+                bb.log(bb.GRIP, "stall_ema=%.2f -> BOOST=%.2f"
+                       % (self._ema_stall, self._boost))
             elif self._boost > self._boost_base:
                 self._boost = max(self._boost_base, self._boost - BOOST_DECAY)
                 if self._boost - self._boost_base < 1e-9:
@@ -168,6 +172,9 @@ class Brain:
         if busy and time.ticks_diff(now, self._last_thought) > THOUGHT_MS:
             self._last_thought = now
             self.thoughts += 1
+            bb.log(bb.RETUNE, "kp=%.4f kd=%.4f boost=%.2f err=%.1f%s"
+                   % (self._kp, self._kd, self._boost, err,
+                      " [RETURN]" if in_return else ""))
             print("🧠 BRAIN t=%5.1f KP=%.4f KD=%.4f BOOST=%.2f err=%.1f "
                   "drift=%.1f stall=%.2f%s"
                   % (now / 1000.0, self._kp, self._kd, self._boost,

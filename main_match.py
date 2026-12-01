@@ -24,6 +24,7 @@ from weapon4_traction import traction_brake
 from weapon5_endgame import endgame
 from weapon6_brain import brain
 from pilot_gamepad import pilot_console
+import blackbox as bb
 
 
 def _gancho(l, r):
@@ -32,6 +33,7 @@ def _gancho(l, r):
 
 
 def start_system():
+    bb.clear()                         # fresh flight recorder for this run
     gyro_lock.attach(_gancho)          # W1 -> W2 -> W4 (owner of the motors)
     torque_boost.enable()
     traction_brake.enable()
@@ -44,6 +46,7 @@ def start_system():
     endgame.start()                    # 50 Hz, uasyncio
     brain.start()                      # 50 Hz, uasyncio (W6: thinks & re-tunes)
     pilot_console.start()              # 50 Hz, uasyncio
+    bb.log(bb.MATCH, "system started: 6 weapons live")
 
 
 async def _vivir():
