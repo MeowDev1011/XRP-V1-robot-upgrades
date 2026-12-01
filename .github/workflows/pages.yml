@@ -32,34 +32,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Enable Pages + set the repo Website link (idempotent)
+      - name: Check that Pages is enabled
+        id: gate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set +e
           gh api repos/${{ github.repository }}/pages >/dev/null 2>&1
-          if [ $? -ne 0 ]; then
-            echo "enabling GitHub Pages (source = GitHub Actions)..."
-            gh api -X POST repos/${{ github.repository }}/pages -F build_type=workflow
-            echo "pages enable exit code: $?"
+          if [ $? -eq 0 ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "GitHub Pages is enabled -- deploying."
           else
-            echo "Pages already enabled."
-          fi
-          SITE="https://meowdev1011.github.io/XRP-V1-robot-upgrades/"
-          if gh api -X PATCH repos/${{ github.repository }} \
-               -f homepage="$SITE" \
-               -f description="XRP master software - Team Robots Legends (FUSAMO, Iron Acres): 6 on-board weapons, 50 Hz pilot, 24/7 CI battery. Site: $SITE"; then
-            echo "repo homepage/website field set to $SITE"
-          else
-            echo "NOTE: the Website field must be set once by an admin:"
-            echo "      Settings > General > Website > $SITE"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "============================================================"
+            echo " GitHub Pages is not enabled yet (only the owner can do it,"
+            echo " it is a one-time click, everything else is automatic):"
+            echo "   1. Settings > Pages > Build and deployment"
+            echo "   2. Source: select 'GitHub Actions'"
+            echo "   3. Save -- then push again (or run this workflow)."
+            echo " URL once live: https://meowdev1011.github.io/XRP-V1-robot-upgrades/"
+            echo "============================================================"
           fi
 
       - name: Upload the site
+        if: steps.gate.outputs.ready == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs
 
       - name: Deploy to GitHub Pages
         id: deployment
+        if: steps.gate.outputs.ready == 'true'
         uses: actions/deploy-pages@v4
