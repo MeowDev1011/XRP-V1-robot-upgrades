@@ -73,6 +73,29 @@
   @media (pointer: coarse) { #touch { display: grid; } #help { display: none; } }
   canvas { display: block; }
   .ic { width: 16px; height: 16px; flex: none; }
+  /* ---- missions / achievements ---- */
+  #toast {
+    position: fixed; top: 14px; left: 50%; transform: translate(-50%, -90px);
+    z-index: 30; display: flex; align-items: center; gap: 10px;
+    background: rgba(11, 16, 38, 0.95); border: 1px solid rgba(255, 203, 71, 0.6);
+    border-radius: 14px; padding: 12px 20px; font-weight: 700; color: #ffcb47;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); transition: transform 0.35s ease;
+    pointer-events: none; font-size: 15px;
+  }
+  #toast.show { transform: translate(-50%, 0); }
+  #medalPanel {
+    position: fixed; top: 68px; right: 14px; z-index: 20; width: 300px;
+    background: rgba(11, 16, 38, 0.96); border: 1px solid var(--line);
+    border-radius: 16px; padding: 14px 16px; display: none;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  }
+  #medalPanel h3 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .medal { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); }
+  .medal .mic { color: #3b4468; flex: none; margin-top: 2px; }
+  .medal.won .mic { color: var(--gold); }
+  .medal b { display: block; font-size: 13.5px; color: var(--dim); }
+  .medal.won b { color: var(--txt); }
+  .medal span { font-size: 12px; color: var(--dim); }
 </style>
 </head>
 <body>
@@ -98,12 +121,14 @@
   <symbol id="i-brake" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/><path d="M3.5 6C2 8 2 16 3.5 18 M20.5 6C22 8 22 16 20.5 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-door" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4 M6 5h11l-2.5 3.5L17 12H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.4l5.9-.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 </defs></svg>
 
 <div class="hud">
   <div class="box"><svg class="ic"><use href="#i-car"/></svg><span id="gameName">SUMO</span></div>
   <div class="box"><svg class="ic"><use href="#i-clock"/></svg><em id="clock">45.0</em> s</div>
   <div class="box" id="scoreBox"><svg class="ic"><use href="#i-trophy"/></svg><em id="score">0</em></div>
+  <div class="box" id="medals-box"><svg class="ic"><use href="#i-star"/></svg><em id="medals" style="color:#ffcb47">0</em><span style="color:var(--dim)">/6</span></div>
   <div class="box"><svg class="ic"><use href="#i-bolt"/></svg><span id="energy-wrap"><span id="energy"></span></span></div>
   <div class="box"><svg class="ic"><use href="#i-gauge"/></svg><em id="speed">0.00</em></div>
 </div>
@@ -120,10 +145,17 @@
 
 <a id="back" class="btn ghost" href="index.html">Docs</a>
 
+<div id="medalPanel">
+  <h3><svg class="ic"><use href="#i-trophy"/></svg> Missions</h3>
+  <div id="medalList"></div>
+</div>
+<div id="toast"><svg class="ic"><use href="#i-star"/></svg><span id="toastTxt"></span></div>
+
 <div id="topright">
   <canvas id="minimap" width="170" height="120"></canvas>
   <div class="mini-btns">
     <button id="camBtn"><svg class="ic"><use href="#i-cam"/></svg> camera</button>
+    <button id="medalBtn"><svg class="ic"><use href="#i-star"/></svg> missions</button>
     <button id="muteBtn"><svg class="ic"><use id="muteUse" href="#i-sound"/></svg> <span id="muteLbl">sound</span></button>
   </div>
 </div>
@@ -555,6 +587,74 @@ let bestKey = g => 'xrp-best-' + g;
 function getBest(g) { try { return +localStorage.getItem(bestKey(g)) || 0; } catch (e) { return 0; } }
 function setBest(g, v) { try { localStorage.setItem(bestKey(g), v); } catch (e) {} }
 
+/* ---------------- missions / achievements (localStorage) ---------------- */
+const GAMES_ALL = ['DRIVE', 'SUMO', 'SUMO2', 'SOCCER', 'SOCCER2'];
+const MISSIONS = [
+  { id: 'drive5',    name: 'Door Runner',    desc: 'DRIVE: pass 5 doors in one run',      test: () => mode === 'DRIVE' && S.score >= 5 },
+  { id: 'sumo20',    name: 'Lightning Push', desc: 'SUMO: push-out in under 20 s',        test: () => mode === 'SUMO' && (S.lastSc >= 1) && S.doneT <= 20 },
+  { id: 'sumo2team', name: 'Perfect Team',   desc: 'SUMO2: both rivals out, team win',    test: () => mode === 'SUMO2' && S.score === 2 },
+  { id: 'soc30',     name: 'Clean Sheet',    desc: 'SOCCER: win 3-0 or better',           test: () => mode === 'SOCCER' && S.score >= 3 && S.concede === 0 },
+  { id: 'soc2big',   name: 'Goal Machine',   desc: 'SOCCER2: win by 3+ goals',            test: () => mode === 'SOCCER2' && (S.score - S.concede) >= 3 },
+  { id: 'all5',      name: 'All-Rounder',    desc: 'Score in all five games',             test: () => GAMES_ALL.every(g => (played[g] || 0) > 0) },
+];
+let missions = {};
+let played = {};
+try { missions = JSON.parse(localStorage.getItem('xrp-missions') || '{}') || {}; } catch (e) { missions = {}; }
+try { played = JSON.parse(localStorage.getItem('xrp-played') || '{}') || {}; } catch (e) { played = {}; }
+function saveMissionState() {
+  try { localStorage.setItem('xrp-missions', JSON.stringify(missions)); } catch (e) {}
+  try { localStorage.setItem('xrp-played', JSON.stringify(played)); } catch (e) {}
+}
+let toastTimer = null;
+function missionToast(txt) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastTxt').textContent = txt;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+function unlockMission(id) {
+  missions[id] = Date.now();
+  const m = MISSIONS.find(x => x.id === id);
+  missionToast('MISSION COMPLETE: ' + (m ? m.name : id));
+  jingle();
+  updateMedals();
+  renderMedals();
+  saveMissionState();
+}
+function checkMissions() {
+  for (const m of MISSIONS) {
+    if (missions[m.id]) continue;
+    let ok = false;
+    try { ok = !!m.test(); } catch (e) { ok = false; }
+    if (ok) unlockMission(m.id);
+  }
+}
+function updateMedals() {
+  const el = document.getElementById('medals');
+  if (el) el.textContent = String(Object.keys(missions).length);
+}
+function renderMedals() {
+  const list = document.getElementById('medalList');
+  if (!list) return;
+  list.innerHTML = '';
+  for (const m of MISSIONS) {
+    const won = !!missions[m.id];
+    const d = document.createElement('div');
+    d.className = 'medal' + (won ? ' won' : '');
+    d.innerHTML = '<svg class="ic mic"><use href="#i-star"/></svg><div><b>' + m.name +
+      (won ? ' — DONE' : '') + '</b><span>' + m.desc + '</span></div>';
+    list.appendChild(d);
+  }
+}
+const medalBtn = document.getElementById('medalBtn');
+const medalPanel = document.getElementById('medalPanel');
+medalBtn.addEventListener('click', () => {
+  renderMedals();
+  medalPanel.style.display = (medalPanel.style.display === 'block') ? 'none' : 'block';
+});
+updateMedals();
+
 let countdown = 0;
 let camShake = 0;
 
@@ -849,6 +949,11 @@ function win(txt, sc) { setBest(mode, Math.max(getBest(mode), sc)); finish(txt, 
 function end(txt) { finish(txt, S.score); }
 function finish(txt, sc) {
   S.done = true; show('');
+  S.lastSc = sc; S.doneT = S.t;
+  const gsc = (mode === 'DRIVE' || mode.startsWith('SOCCER')) ? S.score : sc;
+  played[mode] = Math.max(played[mode] || 0, gsc || 0);
+  checkMissions();
+  saveMissionState();
   ui.endTitle.textContent = txt;
   ui.endDetail.innerHTML = mode.startsWith('SOCCER')
     ? 'goals <b>' + S.score + '</b> · conceded <b>' + S.concede + '</b>'
