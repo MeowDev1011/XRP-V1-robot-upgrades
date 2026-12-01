@@ -68,7 +68,7 @@ jobs:
           } >> /tmp/autotune_report.md
           git config user.name "Team Robots Legends"
           git config user.email "teamrobotslegends@fusamo.local"
-          BR="auto-improve/$(date +%Y%m%d-%H%M)"
+          BR="auto-improve/$(date +%Y%m%d-%H%M)-${{ github.run_id }}"   # run_id: no branch collisions when two pushes fire within the same minute
           {
             echo BR="$BR"
             echo "## 🤖 Autotune proposal"
