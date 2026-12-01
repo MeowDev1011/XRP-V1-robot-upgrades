@@ -11,6 +11,9 @@
 ![Platform](https://img.shields.io/badge/Platform-XRP%20(Pico%20W)-purple)
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Tests](https://img.shields.io/badge/Battery-13%2F13%20thresholds%20OK-brightgreen)
+[![Site](https://img.shields.io/badge/%F0%9F%8C%90-Live%20site-4f8cff)](https://meowdev1011.github.io/XRP-V1-robot-upgrades/)
+
+**🌐 [Official website is LIVE](https://meowdev1011.github.io/XRP-V1-robot-upgrades/)** — docs, 6 weapons and the 3D sandbox (DRIVE / SUMO / SUMO2 / SOCCER / SOCCER2), playable in the browser.
 
 *Everything runs on the robot's board. No bridges, no internet, no APIs, no `time.sleep()`. The gamepad only asks — the weapons decide.* 🧠⚡
 

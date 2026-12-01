@@ -4,6 +4,8 @@
 > (Experiential Robotics Platform) competing in **⚔️ Iron Acres** of
 > **BootCamp Aventura Transforma** (FUSAMO).
 
+🌐 **Official website (live)**: <https://meowdev1011.github.io/XRP-V1-robot-upgrades/> — documentation and the 3D sandbox with 5 games, playable in any browser.
+
 🇬🇧 This wiki is in English, like all the code in the repository.
 
 ---

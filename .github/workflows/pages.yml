@@ -1,0 +1,62 @@
+# =========================================================
+# GITHUB PAGES -- Team Robots Legends (FUSAMO)
+# Deploys the docs/ website (index + 3D sandbox) to GitHub Pages.
+#   URL: https://meowdev1011.github.io/XRP-V1-robot-upgrades/
+# It also (once) enables Pages itself and sets the repo's
+# Website field so the link shows on the repo front page.
+# =========================================================
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", ".github/workflows/pages.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  administration: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable Pages + set the repo Website link (idempotent)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          gh api repos/${{ github.repository }}/pages >/dev/null 2>&1
+          if [ $? -ne 0 ]; then
+            echo "enabling GitHub Pages (source = GitHub Actions)..."
+            gh api -X POST repos/${{ github.repository }}/pages -F build_type=workflow
+            echo "pages enable exit code: $?"
+          else
+            echo "Pages already enabled."
+          fi
+          SITE="https://meowdev1011.github.io/XRP-V1-robot-upgrades/"
+          gh api -X PATCH repos/${{ github.repository }} \
+            -f homepage="$SITE" \
+            -f description="XRP master software - Team Robots Legends (FUSAMO, Iron Acres): 6 on-board weapons, 50 Hz pilot, 24/7 CI battery. Site: $SITE"
+          echo "homepage patch exit code: $?"
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

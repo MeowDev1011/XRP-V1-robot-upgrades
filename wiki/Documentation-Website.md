@@ -1,5 +1,10 @@
 # 🌐 Documentation Website & 3D Sandbox
 
+> 🌐 **The site is LIVE** at <https://meowdev1011.github.io/XRP-V1-robot-upgrades/> (GitHub Pages, deployed automatically
+> from `docs/` by the `pages` workflow on every push). Open it on a phone or PC — no
+> install needed. Source of truth: the `docs/` folder in the repository.
+
+
 > 🎨 Inside the repository there is a small website in `docs/` — pure HTML + CSS + a
 > little JavaScript. **No build step, works offline**, open it in any browser.
 

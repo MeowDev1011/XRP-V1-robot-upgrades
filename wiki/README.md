@@ -1,5 +1,8 @@
 # 📖 Wiki source pages (English, with emojis)
 
+> 🌐 Published live at <https://meowdev1011.github.io/XRP-V1-robot-upgrades/>
+
+
 These are the pages of our **GitHub Wiki** handbook, kept in the repository so they are
 versioned with the code.
 
